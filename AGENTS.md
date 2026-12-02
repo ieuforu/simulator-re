@@ -1,6 +1,6 @@
 # simulator-re
 
-个人学习项目：逆向 iOS Simulator、SpringBoard 状态栏和图标绘制。工作前先读 [README 当前状态](README.md#当前状态)，再核对分支、HEAD 和工作区；具体证据按需读 `notes/`。
+个人学习项目：逆向 iOS Simulator、SpringBoard 状态栏和图标绘制。工作前先读 [README 当前状态](README.zh-CN.md#当前状态)，再核对分支、HEAD 和工作区；具体证据按需读 `notes/`。
 
 ## 目录与命令
 
