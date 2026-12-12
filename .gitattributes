@@ -1,1 +1,2 @@
-notes/evidence/** linguist-documentation
+notes/evidence/* linguist-documentation
+*.asm linguist-documentation
