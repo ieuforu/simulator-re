@@ -4,6 +4,7 @@
 
 ## 目录与命令
 
+- `Sources/StatusBarBatteryKit/`、`Sources/BatteryLabApp/`、`Tests/StatusBarBatteryKitTests/`：零私有 API 纯 SwiftUI 状态栏电池组件库与慢放实验室；`swift test`、`swift run BatteryLabApp`。
 - `Sources/simre/`：macOS Swift CLI；`swift build`。
 - `apps/StatusBarLab/`：原生 SwiftUI 实验 App，用 Xcode 打开其中的 `.xcodeproj`。
 - `tools/battery/`：电池探针、独立重绘、比对和图解；`zsh tools/battery/build.sh`。

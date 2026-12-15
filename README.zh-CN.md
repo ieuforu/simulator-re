@@ -2,7 +2,12 @@
 
 # simulator-re
 
-逆向 iOS Simulator 的学习项目。从 CoreSimulator 一路追到 SpringBoard 里的状态栏，最后做了一个能在模拟器里实时调状态栏的 App。
+[![CI](https://github.com/ieuforu/simulator-re/actions/workflows/ci.yml/badge.svg)](https://github.com/ieuforu/simulator-re/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+逆向 iOS Simulator 的研究与工具仓库：从 CoreSimulator 一路追到 SpringBoard 状态栏实现 **0 RGBA 像素误差**还原，并提供免 `simctl` 驱动模拟器的工具链，以及零私有 API、支持 iOS 17+ / macOS 14+ 的纯 SwiftUI 组件包 **`StatusBarBatteryKit`**。
+
+**配套长文：** [上篇：从一个圆润的电池图标开始逆向 iOS 状态栏](https://selena.ink/blog/04-engineering/ios-status-bar-reverse-engineering/) · [下篇：把 iOS 状态栏电池放慢 12.5 倍与 SwiftUI 还原](https://selena.ink/blog/04-engineering/ios-battery-12-5x-slowmo-and-swiftui/) · [浏览器在线交互标本 (`/craft`)](https://selena.ink/craft/)
 
 ## 当前状态
 
@@ -24,6 +29,8 @@
 
 | 成果 | 说明 |
 |---|---|
+| `StatusBarBatteryKit` | 零私有 API、支持 iOS 17+ / macOS 14+ 的纯 SwiftUI 电池组件包（还原 `.legacy17` 描边与 `.pill27` 实心药丸、`destinationOut` 真镂空百分比与 13 段贝塞尔/系统缩放闪电动画） |
+| `BatteryLabApp` | 内置慢放交互实验室（`swift run BatteryLabApp`），支持 `1× / 0.25× / 0.1×` 慢放、手动搓帧、放大镜与几何透视叠加层 |
 | `simre` | Swift CLI，不链接私有框架，也不调用 `simctl`，就能列出、启动、关闭设备并改状态栏 |
 | 状态栏实验室 | SwiftUI App，在模拟器内直接写系统的覆盖数据，不依赖 host |
 | 低电量模式 | 黄色电池，`simctl status_bar` 和 `SimDevice` 都做不到 |
@@ -63,7 +70,26 @@ simre / simctl
 
 `systemstatusd` 内部的转发过程还没有抓到，这段目前只有静态证据。
 
-## 快速开始
+## 纯 SwiftUI 组件包：`StatusBarBatteryKit`（零私有 API）
+
+可直接通过 Swift Package Manager 引入任意 iOS 17+ 或 macOS 14+ 工程（可上架，不依赖任何私有框架）：
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ieuforu/simulator-re.git", branch: "main")
+]
+// Target 依赖：
+.product(name: "StatusBarBatteryKit", package: "simulator-re")
+```
+
+本地运行几何测试或启动 macOS 慢放交互实验室：
+
+```sh
+swift test
+swift run BatteryLabApp
+```
+
+## 快速开始（模拟器工具链）
 
 需要 macOS、Xcode 27 和 iOS 27.0 模拟器运行时。
 
@@ -98,6 +124,9 @@ xcrun simctl launch <设备> dev.ieuforu.StatusBarLab --demo
 
 | 路径 | 内容 |
 |---|---|
+| `Sources/StatusBarBatteryKit/` | 零私有 API 纯 SwiftUI 状态栏电池组件库（iOS 17+ / macOS 14+） |
+| `Sources/BatteryLabApp/` | 状态栏电池慢放与几何透视交互实验室（`swift run BatteryLabApp`） |
+| `Tests/StatusBarBatteryKitTests/` | 电池几何、低电量收高与闪电显隐规则单元测试（`swift test`） |
 | `Sources/simre/` | CLI |
 | `apps/StatusBarLab/` | 状态栏实验室和 UI 测试 |
 | `tools/simprobe/` | 在模拟器内内省 ObjC 类 |

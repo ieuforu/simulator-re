@@ -2,7 +2,12 @@
 
 # simulator-re
 
-Reverse engineering the iOS Simulator: tracing status bar overrides from CoreSimulator all the way to SpringBoard, reconstructing iOS 17.4 & iOS 27.0 status bar icons down to **0-pixel RGBA diff**, and building tools that drive the live simulator status bar without `xcrun simctl`.
+[![CI](https://github.com/ieuforu/simulator-re/actions/workflows/ci.yml/badge.svg)](https://github.com/ieuforu/simulator-re/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+Reverse engineering the iOS Simulator: tracing status bar overrides from CoreSimulator all the way to SpringBoard, reconstructing iOS 17.4 & iOS 27.0 status bar icons down to **0-pixel RGBA diff**, shipping **`StatusBarBatteryKit`** (a zero-private-API pure SwiftUI package for iOS 17+ / macOS 14+), and building tools that drive the live simulator status bar without `xcrun simctl`.
+
+**Write-ups:** [Part 1 — Reverse Engineering to 0 RGBA Diff](https://selena.ink/en/writing/ios-status-bar-reverse-engineering/) · [Part 2 — 12.5× Slow-Mo Transitions & SwiftUI](https://selena.ink/en/writing/ios-battery-12-5x-slowmo-and-swiftui/) · [Live Browser Specimen (`/craft`)](https://selena.ink/craft/)
 
 <p align="center">
   <img src="docs/images/demo.gif" alt="StatusBarLab live demo: switching presets updates the simulator status bar time, battery, and signal icons in real time" width="300">
@@ -37,10 +42,45 @@ All geometric reconstructions were verified directly against exported SpringBoar
 
 | Component | Description |
 |---|---|
+| **`StatusBarBatteryKit`** | Zero-private-API pure SwiftUI package (`Sources/StatusBarBatteryKit/`, iOS 17+ / macOS 14+) reconstructing `.legacy17` outlined & `.pill27` solid pill batteries, `destinationOut` cutouts, and 13-segment Bezier / system bloom bolt animations |
+| **`BatteryLabApp`** | Interactive SwiftUI slow-motion playground (`Sources/BatteryLabApp/`, `swift run BatteryLabApp`) with `0.1×` scrubbing, threshold presets, magnifier, and X-ray geometry overlays |
 | **`simre`** | Swift CLI (`Sources/simre/`) that lists, boots, shuts down, and overrides simulator status bars without linking private frameworks or shelling out to `simctl` |
 | **`StatusBarLab`** | SwiftUI app (`apps/StatusBarLab/`) writing directly to the simulator's `status-bar-overrides` domain without a host process |
 | **Low Power Mode** | Yellow battery state that neither `xcrun simctl status_bar` nor `SimDevice` exposes |
 | **Disassembly & Probes** | Runtime ObjC/Swift introspection (`simprobe`), SpringBoard update tracing (`sbtrace`), LLDB annotation script (`tools/lldb/annotate.py`), and automated pixel/path verifiers (`tools/battery`, `tools/signals`, `tools/providers`, `tools/sketch`, `tools/statusbar`) |
+
+## Swift Package: `StatusBarBatteryKit` (Zero Private APIs)
+
+Add `simulator-re` via Swift Package Manager to embed the reconstructed battery icon in any iOS 17+ or macOS 14+ SwiftUI app:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ieuforu/simulator-re.git", branch: "main")
+]
+// Target dependency:
+.product(name: "StatusBarBatteryKit", package: "simulator-re")
+```
+
+```swift
+import SwiftUI
+import StatusBarBatteryKit
+
+StatusBarBatteryView(
+    charge: 0.42,
+    style: .pill27,              // .legacy17 (iOS 17 outline) or .pill27 (iOS 27 solid pill)
+    chargingState: .charging,    // .draining, .charging, .charged, .notCharging
+    isLowPowerMode: false,
+    showsPercentage: true,
+    boltAnimationStyle: .system  // .system (0.75×→1.0× bloom cutout) or .strokeDraw (13-segment Bezier)
+)
+```
+
+Run the geometry test suite or launch the macOS slow-motion playground directly:
+
+```sh
+swift test
+swift run BatteryLabApp
+```
 
 ### Battery States
 
@@ -104,6 +144,9 @@ xcrun simctl launch <device> dev.ieuforu.StatusBarLab --demo
 
 | Path | Contents |
 |---|---|
+| `Sources/StatusBarBatteryKit/` | Zero-private-API pure SwiftUI battery component library (iOS 17+ / macOS 14+) |
+| `Sources/BatteryLabApp/` | Cross-platform SwiftUI slow-motion battery playground (`swift run BatteryLabApp`) |
+| `Tests/StatusBarBatteryKitTests/` | Geometry, curvature, low-charge shrink, and bolt visibility tests (`swift test`) |
 | `Sources/simre/` | Host-side Swift CLI |
 | `apps/StatusBarLab/` | Simulator SwiftUI app and UI tests |
 | `tools/simprobe/` | ObjC class introspection inside the Simulator |
